@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>유실물 센터: 잠금 해제 — Case #001</title>
+  <link rel="stylesheet" href="css/phone.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <div class="ambient-lamp" aria-hidden="true"></div>
+
+  <!-- 상단 작업대 컨트롤 바 -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-dot"></span>
+      <span class="brand-title">유실물 센터: 잠금 해제</span>
+      <span class="brand-case" id="top-case-badge">CASE #001</span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="tb-btn" id="btn-rain" title="빗소리 환경음 켜기/끄기">🌧 빗소리 OFF</button>
+      <button type="button" class="tb-btn" id="btn-mute" title="효과음·음성 켜기/끄기">🔊 음향 ON</button>
+      <button type="button" class="tb-btn danger" id="btn-reset" title="진행 상황 초기화">↺ 초기화</button>
+    </div>
+  </header>
+
+  <!-- 모바일 뷰 전환 탭 -->
+  <nav class="mobile-tabs" aria-label="화면 전환">
+    <button type="button" class="m-tab" data-pane="dossier">접수증 · 힌트</button>
+    <button type="button" class="m-tab active" data-pane="phone">단말기</button>
+    <button type="button" class="m-tab" data-pane="board">증거 <span id="m-clue-count">0/12</span></button>
+  </nav>
+
+  <!-- 3단 데스크톱 작업대 -->
+  <main class="workbench" id="workbench">
+    <!-- 좌측: 접수증 & 단계 & 선택형 힌트(최대 3회) -->
+    <aside class="side-panel left-panel" id="pane-dossier">
+      <section class="dossier-card">
+        <span class="dossier-tape tape-left" aria-hidden="true"></span>
+        <span class="dossier-tape tape-right" aria-hidden="true"></span>
+        <div class="dossier-stamp">복구 의뢰</div>
+        <div class="dossier-head">
+          <div class="dossier-no" id="dossier-code">LF-2026-1014-01</div>
+          <h1 class="dossier-title" id="dossier-title">4번 출구 물품보관함</h1>
+        </div>
+        <div class="dossier-meta" id="dossier-meta"></div>
+        <p class="dossier-quote" id="dossier-brief"></p>
+        <div class="dossier-locker-preview" id="dossier-locker-box" title="클릭하여 크게 보기"></div>
+      </section>
+
+      <section class="panel-box">
+        <div class="panel-box-title">
+          <span>🔓 복구 단계</span>
+          <span class="mini-pill" id="stage-progress">0 / 4</span>
+        </div>
+        <ul class="stage-list" id="stage-list"></ul>
+      </section>
+
+      <section class="panel-box hint-panel">
+        <div class="panel-box-title">
+          <span>💡 선택형 힌트</span>
+          <span class="mini-pill accent" id="hint-count-pill">잔여 3 / 3</span>
+        </div>
+        <div class="hint-token-bar">
+          <span class="hint-token-label">사용 가능 기회</span>
+          <div class="hint-tokens" id="hint-tokens" aria-label="남은 힌트 기회"></div>
+        </div>
+        <div class="hint-body" id="hint-body"></div>
+        <div class="hint-footnote" id="hint-footnote"></div>
+      </section>
+    </aside>
+
+    <!-- 중앙: 스마트폰 프레임 -->
+    <section class="phone-stage active" id="pane-phone" aria-label="복구 단말기 화면">
+      <div class="phone-frame" id="phone-frame">
+        <div class="phone-side-btn btn-vol-up"></div>
+        <div class="phone-side-btn btn-vol-down"></div>
+        <div class="phone-side-btn btn-power"></div>
+
+        <div class="phone-bezel">
+          <div class="phone-speaker"></div>
+          <div class="phone-camera"></div>
+
+          <!-- 상태바 -->
+          <div class="phone-statusbar" id="phone-statusbar">
+            <span class="sb-left" id="sb-time">00:14</span>
+            <span class="sb-right">
+              <span class="sb-net">수분 경고</span>
+              <span class="sb-bat" id="sb-bat">
+                <span class="sb-bat-text" id="sb-bat-text">19%</span>
+                <span class="sb-bat-shell"><span class="sb-bat-fill" id="sb-bat-fill" style="width:19%"></span></span>
+              </span>
+            </span>
+          </div>
+
+          <!-- 알림 배너 -->
+          <div class="phone-notif" id="phone-notif" role="status" aria-live="polite"></div>
+
+          <!-- 실제 화면 -->
+          <div class="phone-screen" id="phone-screen"></div>
+
+          <!-- 침수·습기·유리 반사·물방울 오버레이 -->
+          <div class="water-overlay" aria-hidden="true"></div>
+          <svg class="water-drops" viewBox="0 0 344 680" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <radialGradient id="dropG" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="rgba(224,242,254,0.45)"/>
+                <stop offset="55%" stop-color="rgba(125,211,252,0.12)"/>
+                <stop offset="100%" stop-color="rgba(2,6,23,0.35)"/>
+              </radialGradient>
+            </defs>
+            <g opacity="0.58">
+              <ellipse cx="28" cy="612" rx="9" ry="12" fill="url(#dropG)"/>
+              <circle cx="25" cy="607" r="2.2" fill="rgba(255,255,255,0.52)"/>
+              <ellipse cx="52" cy="634" rx="5.5" ry="7" fill="url(#dropG)"/>
+              <ellipse cx="18" cy="574" rx="4.2" ry="6" fill="url(#dropG)"/>
+              <ellipse cx="318" cy="72" rx="6" ry="8" fill="url(#dropG)"/>
+              <circle cx="316" cy="69" r="1.4" fill="rgba(255,255,255,0.45)"/>
+              <ellipse cx="304" cy="96" rx="3.8" ry="5" fill="url(#dropG)"/>
+              <ellipse cx="326" cy="596" rx="7" ry="9" fill="url(#dropG)"/>
+              <circle cx="324" cy="592" r="1.8" fill="rgba(255,255,255,0.42)"/>
+            </g>
+          </svg>
+          <div class="glass-sheen" aria-hidden="true"></div>
+          <div class="flicker-overlay" aria-hidden="true"></div>
+
+          <!-- 하단 홈 바 -->
+          <button type="button" class="phone-home-bar" id="phone-home-bar" title="홈 화면으로">
+            <span></span>
+          </button>
+        </div>
+      </div>
+      <div class="phone-caption">문장·사진·결제 내역을 눌러 핵심 증거를 수집하세요</div>
+    </section>
+
+    <!-- 우측: 증거 핀보드 & 최종 보고서 -->
+    <aside class="side-panel right-panel" id="pane-board">
+      <section class="panel-box board-box">
+        <div class="panel-box-title">
+          <span>📌 수집한 증거</span>
+          <span class="mini-pill accent" id="clue-progress">0 / 12</span>
+        </div>
+        <div class="board-filters" id="board-filters">
+          <button type="button" class="bf-btn active" data-cat="all">전체</button>
+          <button type="button" class="bf-btn" data-cat="comm">문자·통화</button>
+          <button type="button" class="bf-btn" data-cat="media">사진·녹음</button>
+          <button type="button" class="bf-btn" data-cat="log">금융·로그</button>
+        </div>
+        <div class="clue-list" id="clue-list"></div>
+      </section>
+
+      <section class="panel-box report-cta-box">
+        <div class="report-cta-info">
+          <strong>최종 복구 보고서</strong>
+          <span id="report-ready-text">단서를 모은 뒤 모순을 대조해 제출하세요.</span>
+        </div>
+        <button type="button" class="btn-primary full" id="btn-open-report">📄 보고서 작성 · 모순 대조</button>
+      </section>
+
+      <div class="cookie-card" id="cookie-card" hidden>
+        <div class="cookie-tag">수신됨 · 미확인 발신자</div>
+        <p id="cookie-text"></p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 수집 토스트 -->
+  <div class="global-toast" id="global-toast" role="status" aria-live="polite"></div>
+
+  <!-- 사진 확대 모달 -->
+  <div class="modal-backdrop" id="modal-photo" hidden>
+    <div class="modal-card photo-modal-card">
+      <div class="modal-head">
+        <strong id="photo-modal-title">사진</strong>
+        <button type="button" class="modal-close" data-close="modal-photo">✕</button>
+      </div>
+      <div class="photo-modal-art" id="photo-modal-art"></div>
+      <div class="photo-modal-meta" id="photo-modal-meta"></div>
+      <div class="modal-foot" id="photo-modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- 비밀번호 입력 모달 -->
+  <div class="modal-backdrop" id="modal-pin" hidden>
+    <div class="modal-card pin-modal-card">
+      <div class="modal-head">
+        <strong id="pin-modal-title">보안 잠금</strong>
+        <button type="button" class="modal-close" data-close="modal-pin">✕</button>
+      </div>
+      <p class="pin-modal-hint" id="pin-modal-hint"></p>
+      <div class="pin-dots" id="pin-modal-dots">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="pin-msg" id="pin-modal-msg"></div>
+      <div class="keypad modal-keypad" id="pin-modal-keypad"></div>
+    </div>
+  </div>
+
+  <!-- 최종 복구 보고서 모달 -->
+  <div class="modal-backdrop" id="modal-report" hidden>
+    <div class="modal-card report-modal-card">
+      <div class="modal-head">
+        <strong>📄 최종 복구 보고서 (Case #001)</strong>
+        <button type="button" class="modal-close" data-close="modal-report">✕</button>
+      </div>
+
+      <div class="report-body">
+        <div class="report-field">
+          <label for="rep-suspect">1. 사건의 핵심 용의자 지목</label>
+          <select id="rep-suspect" class="rep-input">
+            <option value="">— 인물 선택 —</option>
+            <option value="dohyun">박도현 (남자친구 · 사진작가)</option>
+            <option value="choi">최민호 (회계팀 과장 · 상사)</option>
+            <option value="jiyeon">윤지연 (언니 · 의뢰인)</option>
+            <option value="unknown">제3자 / 신원 불명</option>
+          </select>
+        </div>
+
+        <div class="report-field">
+          <label>2. 거짓 알리바이 모순 대조 (서로 충돌하는 증거 2건 선택)</label>
+          <div class="pair-row">
+            <select id="rep-pair-a" class="rep-input"></select>
+            <span class="pair-vs">↔</span>
+            <select id="rep-pair-b" class="rep-input"></select>
+            <button type="button" class="tb-btn accent" id="btn-check-pair">모순 검증</button>
+          </div>
+          <div class="clash-arena" id="clash-arena" hidden>
+            <div class="clash-card left" id="clash-a"></div>
+            <div class="clash-card right" id="clash-b"></div>
+            <div class="clash-stamp" id="clash-stamp"></div>
+          </div>
+          <p class="clash-note" id="clash-note"></p>
+        </div>
+
+        <div class="report-two-col">
+          <div class="report-field">
+            <label for="rep-motive">3. 범행 동기 증거</label>
+            <select id="rep-motive" class="rep-input"></select>
+          </div>
+          <div class="report-field">
+            <label for="rep-vehicle">4. 추격 차량 특정 증거</label>
+            <select id="rep-vehicle" class="rep-input"></select>
+          </div>
+        </div>
+
+        <div class="report-field">
+          <label for="rep-secret-loc">5. 원본 증거(microSD) 은닉 위치 키워드</label>
+          <input type="text" id="rep-secret-loc" class="rep-input" maxlength="30" placeholder="예: 뱅킹 메모에 적힌 은닉 위치 그대로 입력" />
+        </div>
+      </div>
+
+      <div class="modal-foot spread">
+        <span class="report-foot-tip" id="report-foot-tip">모든 항목을 채워 제출하면 최종 판정이 기록됩니다.</span>
+        <button type="button" class="btn-primary" id="btn-submit-report">최종 보고서 제출</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 엔딩 판정 모달 -->
+  <div class="modal-backdrop" id="modal-ending" hidden>
+    <div class="modal-card ending-modal-card">
+      <div class="ending-stamp" id="ending-stamp">S</div>
+      <div class="ending-label" id="ending-label">CASE CLOSED</div>
+      <h2 class="ending-title" id="ending-title"></h2>
+      <p class="ending-summary" id="ending-summary"></p>
+
+      <div class="ending-checks" id="ending-checks"></div>
+
+      <details class="timeline-reveal">
+        <summary>📜 실제 사건 타임라인 전체 보기</summary>
+        <div class="timeline-list" id="ending-timeline"></div>
+      </details>
+
+      <div class="modal-foot spread">
+        <button type="button" class="tb-btn" id="btn-ending-close">단말기로 돌아가기</button>
+        <button type="button" class="btn-primary" id="btn-ending-replay">↺ 처음부터 다시 플레이</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/cases/case001.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

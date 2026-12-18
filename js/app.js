@@ -925,6 +925,7 @@
     const playBtn = document.getElementById('btn-rec-play');
     if (playBtn) {
       playBtn.onclick = () => {
+        window.LFAudio?.unlock();
         if (recPlaying) {
           stopRecordingIfAny();
           renderTrace(scr);
@@ -1285,12 +1286,14 @@
       renderPhone();
     };
 
-    document.getElementById('btn-rain').onclick = (e) => {
+   document.getElementById('btn-rain').onclick = (e) => {
+      window.LFAudio?.unlock();
       const on = window.LFAudio?.toggleRain();
       e.target.textContent = on ? '🌧 빗소리 ON' : '🌧 빗소리 OFF';
       e.target.classList.toggle('active', Boolean(on));
     };
     document.getElementById('btn-mute').onclick = (e) => {
+      window.LFAudio?.unlock();
       const muted = window.LFAudio?.toggleMute();
       e.target.textContent = muted ? '🔇 음향 OFF' : '🔊 음향 ON';
       if (muted) {
@@ -1299,6 +1302,7 @@
         rb.classList.remove('active');
       }
     };
+
     document.getElementById('btn-reset').onclick = (e) => {
       if (!resetConfirm) {
         resetConfirm = true;
